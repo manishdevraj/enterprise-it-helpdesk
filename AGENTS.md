@@ -28,3 +28,9 @@ Full canonical specification: [docs/GLOBAL_CONTEXT.md](docs/GLOBAL_CONTEXT.md).
 - Task 3 (Hybrid RAG, Contextual Memory, 5 Follow-up Chains, 15 QA, Ablations): `docs/specs/task_3_spec.md`
 - Task 4 (4 Local Tools, 2-Step Chain, Confirmation Gate, 6 Security Tests): `docs/specs/task_4_spec.md`
 - Task 5 (End-to-End Eval, 3-Config Ablation, 7 Metrics, ≥5 Error Analyses, v2 Design): `docs/specs/task_5_spec.md`
+
+## Planner–Worker–Verifier Role Prompts (`.antigravity/`)
+- Global Context: `.antigravity/context_prompt.md`
+- Planner Agent (Architect & Rubric Mapper): `.antigravity/planner_prompt.md`
+- Worker Agent (Module & Notebook Implementer): `.antigravity/worker_prompt.md`
+- Verifier Agent (Adversarial BITS Rubric Grader): `.antigravity/verifier_prompt.md`
