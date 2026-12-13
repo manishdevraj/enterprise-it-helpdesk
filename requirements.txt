@@ -1,29 +1,13 @@
-# Core Data Validation & Schemas
-pydantic>=2.6.0,<3.0.0
+# Remote-Lab-CPU-safe pinned dependencies for ITAssist (Assignment 1 — PS2)
+# Zero paid cloud API SDKs; zero faiss-cpu (uses NumPy dense cosine + rank-bm25)
 
-# Hybrid RAG (BM25 + Dense CPU-friendly Embeddings)
+pydantic>=2.6,<3.0
+numpy>=1.26,<2.2
+pandas>=2.1,<3.0
+matplotlib>=3.8,<4.0
 rank-bm25>=0.2.2
-sentence-transformers>=2.6.0
-numpy>=1.26.0
-scikit-learn>=1.4.0
-
-# Local Open-Source LLM Inference (BITS Remote Lab compatible)
-transformers>=4.40.0
-torch>=2.2.0
-accelerate>=0.28.0
-
-# Data Handling & Visualization
-pandas>=2.1.0
-matplotlib>=3.8.0
-
-# Notebook & Execution
-jupyter>=1.0.0
-ipykernel>=6.29.0
-nbformat>=5.10.0
-
-# Testing & Quality
-pytest>=8.0.0
-
-# Optional local backends (install only if available in Remote Lab):
-# llama-cpp-python>=0.2.70
-# ollama>=0.2.0
+sentence-transformers>=3.0,<4.0
+transformers>=4.44,<5.0
+torch>=2.2
+pytest>=8.0
+jupyter>=1.0

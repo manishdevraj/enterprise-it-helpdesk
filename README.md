@@ -5,100 +5,87 @@
 
 ---
 
-## Overview
+## 1. Zero-Credentials & Remote Lab Policy
 
-`ITAssist` is a unified, production-style hybrid conversational AI assistant for an Enterprise IT Help Desk & Asset Support domain (100% synthetic records, zero real PII). All five assignment tasks execute against a single unified `HybridAssistant` engine (`src/assistant.py`) integrating:
-
-- **Deterministic FSM Dialogue Manager** (`src/state_manager.py`) — Planner
-- **Isolated Bounded Conversational Memory** (`src/memory_manager.py`) — last-K turns + rolling summary
-- **Hybrid RAG Engine** (`src/rag_engine.py`) — BM25 + Dense RRF with `[DOCID#Chunk]` inline citations and abstention
-- **Validated Local Tool Layer** (`src/tools.py`) — 4 tools with two-phase confirmation, idempotency keys, capped retries (`max_retries=2`), and immutable SQLite `audit_log`
-- **Unified Evaluation Harness** (`src/evaluator.py`) — 10 frozen scenarios, 3-configuration ablation, and 7 rubric metrics
-
-See [docs/GLOBAL_CONTEXT.md](docs/GLOBAL_CONTEXT.md) for the complete specification and rubric contracts.
+- **Zero Credentials Policy:** This repository contains **zero** API keys, tokens, passwords, `.env` files, or paid cloud-only SDKs. All inference runs locally using open-source CPU-friendly models (`Qwen/Qwen2.5-1.5B-Instruct` or `Qwen/Qwen2.5-3B-Instruct`, `sentence-transformers/all-MiniLM-L6-v2`, `rank-bm25`, and NumPy cosine search).
+- **BITS Remote Lab Requirement:** Final notebook execution, full-screen screenshot capture (`screenshots/`), and PDF export MUST be performed inside the designated **BITS Remote Lab** (Google Colab and local-only proofs are prohibited).
+- **Unified Engine:** All five tasks execute against one shared `HybridAssistant` (`src/assistant.py`) coordinating one `SessionState` (`src/schemas.py`), one isolated `BoundedMemoryManager` (`src/memory_manager.py`), one `HybridRAGEngine` (`src/rag_engine.py`), and one `ToolExecutor` (`src/tools.py`).
 
 ---
 
-## Repository Structure
+## 2. BITS Remote Lab Setup & Execution Instructions
+
+Run the following commands inside the BITS Remote Lab terminal:
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/manishdevraj/enterprise-it-helpdesk.git
+cd enterprise-it-helpdesk
+
+# 2. Create and activate a Python 3.12 virtual environment
+python3 -m venv .venv
+source .venv/bin/activate
+
+# 3. Install pinned CPU-safe dependencies
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+
+# 4. Initialize the synthetic SQLite database (zero real PII)
+python data/structured/init_db.py
+
+# 5. Run the automated pytest verification suite
+pytest -v
+```
+
+### Running the Master Notebook & Exporting PDF
+
+```bash
+# Launch Jupyter inside the BITS Remote Lab
+jupyter notebook notebooks/Assignment1_PS2_Hybrid_Assistant.ipynb
+```
+
+1. Select **Kernel → Restart & Run All** to execute `notebooks/Assignment1_PS2_Hybrid_Assistant.ipynb` cleanly top-to-bottom.
+2. Verify Cell 1 (**Environment & Reproducibility Diagnostics**) prints Python version, OS, CPU/GPU availability, library versions, fixed seed `42`, and valid `data/corpus/` and `data/structured/` paths.
+3. Capture full-screen Remote Lab screenshots into `screenshots/` for every task placeholder.
+4. Export the executed notebook to PDF (via **File → Save and Export Notebook As → PDF / Print to PDF**) and verify:
+   - All 8 mandatory narrative sections appear for Tasks 1–5.
+   - Zero truncated code blocks, zero clipped tables, and all plots/traces render cleanly.
+
+---
+
+## 3. Repository Structure
 
 ```text
 enterprise-it-helpdesk/
-├── AGENTS.md                         # Global rules for contributors & AI assistants
-├── README.md                         # Project overview, setup, and team workflow
-├── requirements.txt                  # Remote Lab CPU-friendly Python dependencies
-├── src/                              # Unified ITAssist engine modules
-│   ├── schemas.py                    # Shared Pydantic contracts, enums, and trace models
-│   ├── llm_client.py                 # Abstract LLMClient (local HF/llama.cpp/Ollama + test mock)
-│   ├── state_manager.py              # Deterministic FSM workflows & slot validators
-│   ├── memory_manager.py             # BoundedMemory (last-K + rolling summary)
-│   ├── rag_engine.py                 # Hybrid BM25 + Dense RRF retriever & citation formatter
-│   ├── tools.py                      # 4 validated local tools, confirmation gate, audit log
-│   ├── assistant.py                  # Unified HybridAssistant orchestrator
-│   └── evaluator.py                  # Benchmark runner, ablations, and 7 rubric metrics
+├── AGENTS.md                         # Global engineering rules & task spec index
+├── README.md                         # Setup, Remote Lab execution & PDF checklist
+├── requirements.txt                  # Pinned CPU-safe open-source dependencies
+├── .antigravity/                     # Planner–Worker–Verifier role prompts
+├── .github/workflows/                # Automated PR CI guardrails & pytest review
+├── src/                              # Unified ITAssist engine & shared contracts
 ├── data/
-│   ├── corpus/                       # DOC01–DOC10 curated IT policies + DOC11 injection test
-│   ├── structured/                   # init_db.py, synthetic CSVs, and SQLite it_helpdesk.db
+│   ├── corpus/                       # DOC01–DOC10 curated IT policies + DOC11 injection doc
+│   ├── structured/                   # init_db.py, synthetic CSVs, SQLite it_helpdesk.db
 │   └── evaluation/                   # scenarios_10.json, rag_questions_15.json, contextual_followups_5.json
-├── tests/                            # Pytest unit, integration, and adversarial security tests
+├── tests/                            # Pytest contract, unit, RAG, tool & security suites
 ├── notebooks/
-│   └── Assignment1_PS2_Hybrid_Assistant.ipynb  # Thin orchestration + full 8-part rubric narrative
+│   └── Assignment1_PS2_Hybrid_Assistant.ipynb  # Master thin-orchestration rubric notebook
 ├── outputs/
 │   ├── traces/                       # Executed JSONL & CSV turn/eval traces
 │   └── figures/                      # Architecture diagram & evaluation plots (PNG)
 ├── screenshots/                      # Full-screen BITS Remote Lab execution proofs
 └── docs/
-    ├── GLOBAL_CONTEXT.md             # Canonical assignment context & quantitative contracts
-    ├── specs/                        # Task-by-task specs (task_1_spec.md .. task_5_spec.md)
-    ├── team_contribution.md          # Task ownership, git workflow, and evidence tracker
-    └── genai_disclosure.md           # Mandatory GenAI assistance disclosure log
+    ├── GLOBAL_CONTEXT.md             # Canonical assignment specification
+    ├── specs/                        # task_1_spec.md .. task_5_spec.md
+    ├── team_contribution.md          # 4-member 25% ownership split (total 100%)
+    └── genai_disclosure.md           # Planner–Worker–Verifier GenAI disclosure log
 ```
 
 ---
 
-## Quickstart (BITS Remote Lab & Local Dev)
+## 4. Team Branching & PR Workflow
 
-```bash
-# 1. Create and activate virtual environment
-python3 -m venv .venv
-source .venv/bin/activate
-
-# 2. Install dependencies
-pip install --upgrade pip
-pip install -r requirements.txt
-
-# 3. Initialize synthetic SQLite database (once Task 1 implements init_db.py)
-python data/structured/init_db.py
-
-# 4. Run test suite
-pytest -v
-```
-
----
-
-## Team Workflow & Commit Guidelines
-
-Each team member picks one or more tasks from `docs/specs/task_1_spec.md` – `task_5_spec.md`:
-
-1. **Claim your task** in [docs/team_contribution.md](docs/team_contribution.md).
-2. **Create a feature branch** from `main`:
-   ```bash
-   git checkout -b task-<N>-<short-slug>
-   ```
-3. **Implement against the shared contracts** in `src/schemas.py` and the task spec in `docs/specs/task_<N>_spec.md`.
-4. **Add tests** under `tests/` and verify `pytest -v` passes with real execution (no fabricated outputs).
-5. **Update the notebook** (`notebooks/Assignment1_PS2_Hybrid_Assistant.ipynb`) with thin calls into `src/` and complete all 8 mandatory narrative sections for your task.
-6. **Log AI assistance** in [docs/genai_disclosure.md](docs/genai_disclosure.md) and **commit with clear messages** (e.g., `feat(task1): add DOC01-DOC11 IT policy corpus and synthetic DB seed`).
-7. **Open a PR / merge to `main`** after peer review so the commit history cleanly reflects each member's ownership.
-8. **Final Remote Lab Run:** Execute the complete notebook top-to-bottom in the **BITS Remote Lab**, capture full-screen screenshots in `screenshots/`, and export the final PDF.
-
----
-
-## Rubric Traceability Matrix (10 Marks)
-
-| Task | Marks | Spec Document | Primary Modules & Artifacts |
-| :--- | :---: | :--- | :--- |
-| **Task 1** | 2.0 | [task_1_spec.md](docs/specs/task_1_spec.md) | `data/corpus/DOC01–DOC11`, `data/structured/`, `data/evaluation/scenarios_10.json`, `outputs/figures/architecture.png` |
-| **Task 2** | 2.0 | [task_2_spec.md](docs/specs/task_2_spec.md) | `src/schemas.py`, `src/llm_client.py`, `src/state_manager.py`, `src/assistant.py`, `tests/test_state_manager.py` |
-| **Task 3** | 2.0 | [task_3_spec.md](docs/specs/task_3_spec.md) | `src/memory_manager.py`, `src/rag_engine.py`, `data/evaluation/rag_questions_15.json`, `contextual_followups_5.json` |
-| **Task 4** | 2.0 | [task_4_spec.md](docs/specs/task_4_spec.md) | `src/tools.py`, `src/assistant.py`, `tests/test_tools_and_security.py` |
-| **Task 5** | 2.0 | [task_5_spec.md](docs/specs/task_5_spec.md) | `src/evaluator.py`, `outputs/traces/`, `outputs/figures/`, Notebook Task 5 analysis |
+1. Pull latest `main` and create a scoped feature branch (`feat/task<N>-<slug>`).
+2. Implement against shared contracts in `src/schemas.py` and the task spec in `docs/specs/task_<N>_spec.md`.
+3. Run `pytest -v` locally before opening a Pull Request into `main` (automated CI runs guardrails + `pytest -v` on every PR).
+4. Update [docs/team_contribution.md](docs/team_contribution.md) and [docs/genai_disclosure.md](docs/genai_disclosure.md) with commit SHAs and verification notes.
