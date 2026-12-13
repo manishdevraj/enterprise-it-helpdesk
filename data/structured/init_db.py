@@ -1,18 +1,20 @@
 """Initialize synthetic SQLite database `data/structured/it_helpdesk.db`.
 
-Owner: Task 1
-Creates the 5 required tables:
-- employees (15 synthetic rows from employees.csv)
-- assets (25 synthetic rows from assets.csv)
-- software_catalog (12 synthetic SKUs from software_catalog.csv)
-- service_tickets (state-changing target table, empty on seed)
+Owner: Task 1 (Member 1)
+Idempotently creates the 5 canonical tables with foreign keys enabled:
+- employees (15 synthetic rows seeded from employees.csv)
+- assets (25 synthetic rows seeded from assets.csv)
+- software_catalog (12 synthetic SKUs seeded from software_catalog.csv)
+- service_tickets (state-changing target table with UNIQUE(idempotency_key), empty on seed)
 - audit_log (immutable tool audit trail, empty on seed)
 """
 
 from __future__ import annotations
 
+import csv
 import sqlite3
 from pathlib import Path
+from typing import Dict
 
 BASE_DIR = Path(__file__).resolve().parent
 DEFAULT_DB_PATH = BASE_DIR / "it_helpdesk.db"
@@ -44,6 +46,7 @@ CREATE TABLE assets (
     warranty_expiry TEXT NOT NULL,
     warranty_status TEXT NOT NULL,
     replacement_count INTEGER NOT NULL DEFAULT 0,
+    overdue_loaner_days INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (employee_id) REFERENCES employees(employee_id)
 );
 
@@ -82,16 +85,116 @@ CREATE TABLE audit_log (
 """
 
 
-def init_database(db_path: Path | str = DEFAULT_DB_PATH) -> Path:
-    """Create schema and seed synthetic CSV records (Task 1 owner to wire CSV loading)."""
+def _seed_csv(
+    conn: sqlite3.Connection,
+    csv_path: Path,
+    insert_sql: str,
+    row_mapper,
+) -> int:
+    with csv_path.open("r", encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle)
+        rows = [row_mapper(row) for row in reader]
+    conn.executemany(insert_sql, rows)
+    return len(rows)
+
+
+def get_table_counts(db_path: Path | str = DEFAULT_DB_PATH) -> Dict[str, int]:
+    """Return exact row counts for all 5 tables."""
+    tables = [
+        "employees",
+        "assets",
+        "software_catalog",
+        "service_tickets",
+        "audit_log",
+    ]
+    counts: Dict[str, int] = {}
+    with sqlite3.connect(db_path) as conn:
+        for table in tables:
+            counts[table] = int(conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0])
+    return counts
+
+
+def init_database(
+    db_path: Path | str = DEFAULT_DB_PATH,
+    csv_dir: Path | str = BASE_DIR,
+) -> Path:
+    """Idempotently recreate schema and seed synthetic CSV records into SQLite."""
     target = Path(db_path)
+    source_dir = Path(csv_dir)
     target.parent.mkdir(parents=True, exist_ok=True)
+
     with sqlite3.connect(target) as conn:
+        conn.execute("PRAGMA foreign_keys = ON;")
         conn.executescript(SCHEMA_SQL)
-        # Task 1 owner: load employees.csv (15), assets.csv (25), software_catalog.csv (12)
+
+        _seed_csv(
+            conn,
+            source_dir / "employees.csv",
+            """
+            INSERT INTO employees (
+                employee_id, full_name, department, role_band,
+                manager_id, location, employment_status
+            ) VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            lambda r: (
+                r["employee_id"].strip(),
+                r["full_name"].strip(),
+                r["department"].strip(),
+                r["role_band"].strip(),
+                r["manager_id"].strip() or None,
+                r["location"].strip(),
+                r["employment_status"].strip(),
+            ),
+        )
+
+        _seed_csv(
+            conn,
+            source_dir / "assets.csv",
+            """
+            INSERT INTO assets (
+                asset_tag, employee_id, device_model, purchase_date,
+                warranty_expiry, warranty_status, replacement_count, overdue_loaner_days
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            lambda r: (
+                r["asset_tag"].strip(),
+                r["employee_id"].strip(),
+                r["device_model"].strip(),
+                r["purchase_date"].strip(),
+                r["warranty_expiry"].strip(),
+                r["warranty_status"].strip(),
+                int(r["replacement_count"]),
+                int(r["overdue_loaner_days"]),
+            ),
+        )
+
+        _seed_csv(
+            conn,
+            source_dir / "software_catalog.csv",
+            """
+            INSERT INTO software_catalog (
+                software_name, annual_cost_usd, available_seats,
+                allowed_departments, requires_manager_approval, elevated_allowed_bands
+            ) VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            lambda r: (
+                r["software_name"].strip(),
+                float(r["annual_cost_usd"]),
+                int(r["available_seats"]),
+                r["allowed_departments"].strip(),
+                int(r["requires_manager_approval"]),
+                r["elevated_allowed_bands"].strip(),
+            ),
+        )
+        conn.commit()
+
     return target
 
 
 if __name__ == "__main__":
-    path = init_database()
-    print(f"Initialized SQLite schema at {path}. (Task 1 owner: add CSV seeding)")
+    db_file = init_database()
+    counts = get_table_counts(db_file)
+    print(f"Initialized ITAssist SQLite database: {db_file}")
+    print("Schema & Row-Count Summary:")
+    for table_name, row_count in counts.items():
+        print(f"  - {table_name:<18}: {row_count} rows")

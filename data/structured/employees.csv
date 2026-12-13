@@ -1,0 +1,16 @@
+employee_id,full_name,department,role_band,manager_id,location,employment_status
+EMP1001,Aarav Kulkarni,Engineering,L5,EMP1010,Bengaluru,active
+EMP1002,Meera Nair,Engineering,L4,EMP1010,Bengaluru,active
+EMP1003,Rohan Deshmukh,Design,L4,EMP1011,Pune,active
+EMP1004,Kiran Joshi,Engineering,Contractor,EMP1010,Hyderabad,active
+EMP1005,Ananya Iyer,Data,L6,EMP1010,Bengaluru,active
+EMP1006,Vikram Menon,Infra,L5,EMP1010,Chennai,active
+EMP1007,Priya Sharma,Product,L5,EMP1011,Mumbai,active
+EMP1008,Siddharth Verma,Finance,L5,EMP1012,Mumbai,active
+EMP1009,Neha Kapoor,HR,L4,EMP1012,Delhi,active
+EMP1010,Rajeshwar Rao,Engineering,L7,EMP1010,Bengaluru,active
+EMP1011,Divya Subramanian,Product,L6,EMP1010,Pune,active
+EMP1012,Arjun Malhotra,Finance,L6,EMP1010,Mumbai,active
+EMP1013,Sneha Chatterjee,Infra,L4,EMP1006,Hyderabad,active
+EMP1014,Kabir Bansal,Data,Intern,EMP1005,Bengaluru,active
+EMP1015,Tanvi Agarwal,Sales,L3,EMP1012,Delhi,offboarding
