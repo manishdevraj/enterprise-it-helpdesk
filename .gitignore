@@ -7,17 +7,14 @@
 secrets.json
 credentials.json
 
-# Python / Virtual Environments
+# Python / Virtual Environments / Caches
 __pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
 .venv/
 venv/
-ENV/
-env/
-.pytest_cache/
 .mypy_cache/
 .ruff_cache/
 .coverage
@@ -30,14 +27,16 @@ build/
 .ipynb_checkpoints/
 */.ipynb_checkpoints/
 
-# Local model weights & HF/embedding caches (downloaded in Remote Lab)
+# Local model weights & embedding caches (rebuilt reproducibly in Remote Lab)
+outputs/traces/embeddings_cache.npz
+outputs/cache/
 models/
 *.gguf
 *.bin
 *.safetensors
 .cache/
 
-# Generated SQLite runtime journals (keep it_helpdesk.db reproducible via init_db.py)
+# SQLite runtime journals (keep it_helpdesk.db reproducible via init_db.py)
 *.db-journal
 *.db-wal
 *.db-shm
@@ -49,3 +48,8 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+
+# Keep empty directory placeholders tracked
+!.gitkeep
+!outputs/traces/.gitkeep
+!outputs/figures/.gitkeep
