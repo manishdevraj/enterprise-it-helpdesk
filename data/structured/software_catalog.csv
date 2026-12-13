@@ -1,0 +1,13 @@
+software_name,annual_cost_usd,available_seats,allowed_departments,requires_manager_approval,elevated_allowed_bands
+JetBrains_AllProducts,299,15,Engineering|Data|Infra,0,L5|L6|L7
+Figma_Pro,180,12,Design|Product|Engineering,0,L5|L6|L7
+Tableau_Creator,840,8,Data|Finance|Product,1,L5|L6|L7
+Docker_Business,288,20,Engineering|Infra|Data,0,L5|L6|L7
+VPN_SplitTunnel,0,25,Engineering|Infra,1,L5|L6|L7
+Datadog_Pro,276,10,Engineering|Infra|Data,0,L5|L6|L7
+Postman_Enterprise,240,18,Engineering|Data|Product,0,L5|L6|L7
+Jira_Admin_Addon,360,6,Engineering|Infra|Product,1,L5|L6|L7
+Adobe_Creative_Cloud,720,4,Design|Product|Sales,1,L5|L6|L7
+SAP_Analytics_Cloud,960,0,Finance|Data,1,L6|L7
+Workday_Reporting_Pro,420,5,HR|Finance,1,L5|L6|L7
+Salesforce_Enterprise,600,9,Sales|Finance,1,L5|L6|L7
