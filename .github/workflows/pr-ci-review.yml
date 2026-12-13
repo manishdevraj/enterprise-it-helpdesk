@@ -60,7 +60,7 @@ jobs:
           fi
 
           # 3. Zero Google Colab imports (BITS Remote Lab required)
-          COLAB_HITS=$(grep -rnE 'google\.colab' src/ notebooks/ 2>/dev/null || true)
+          COLAB_HITS=$(grep -rnE '(from|import)[[:space:]]+google\.colab' src/ notebooks/ 2>/dev/null || true)
           if [ -n "$COLAB_HITS" ]; then
             STATUS="FAIL"
             NOTES="${NOTES}\n- **FAIL:** Forbidden \`google.colab\` import found (BITS Remote Lab required)."
@@ -100,13 +100,17 @@ jobs:
       - name: Post Automated PR Review Summary
         if: always() && github.event_name == 'pull_request'
         uses: actions/github-script@v7
+        env:
+          GUARD_STATUS: ${{ steps.guardrails.outputs.status }}
+          PYTEST_STATUS: ${{ steps.pytest.outputs.status }}
+          GUARD_NOTES: ${{ steps.guardrails.outputs.notes }}
         with:
           script: |
             const fs = require('fs');
             const marker = '<!-- itassist-pr-ci-review -->';
-            const guardStatus = '${{ steps.guardrails.outputs.status }}' || 'FAIL';
-            const pytestStatus = '${{ steps.pytest.outputs.status }}' || 'FAIL';
-            const guardNotes = `${{ steps.guardrails.outputs.notes }}`.trim();
+            const guardStatus = process.env.GUARD_STATUS || 'FAIL';
+            const pytestStatus = process.env.PYTEST_STATUS || 'FAIL';
+            const guardNotes = (process.env.GUARD_NOTES || '').trim();
 
             let pytestTail = 'No pytest output captured.';
             if (fs.existsSync('pytest_output.txt')) {
