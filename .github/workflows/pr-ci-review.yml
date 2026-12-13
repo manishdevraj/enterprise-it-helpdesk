@@ -1,0 +1,170 @@
+name: ITAssist PR CI & Automated Review
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  ci-review:
+    name: Guardrails & Pytest Suite
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install lightweight CI dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install "pydantic>=2.6.0,<3.0.0" "pytest>=8.0.0" "numpy>=1.26.0" "rank-bm25>=0.2.2" "pandas>=2.1.0"
+
+      - name: Run BITS PS2 Policy & Security Guardrails
+        id: guardrails
+        shell: bash
+        run: |
+          set +e
+          STATUS="PASS"
+          NOTES=""
+
+          # 1. Zero committed secrets / .env / private keys
+          SECRET_FILES=$(git ls-files | grep -E '(^|/)\.env(\.|$)|\.pem$|\.key$|secrets\.json$|credentials\.json$' || true)
+          if [ -n "$SECRET_FILES" ]; then
+            STATUS="FAIL"
+            NOTES="${NOTES}\n- **FAIL:** Forbidden secret/env file tracked in git: \`${SECRET_FILES}\`"
+          else
+            NOTES="${NOTES}\n- **PASS:** Zero \`.env\`, key, or credential files tracked."
+          fi
+
+          # 2. Zero hardcoded cloud API keys or tokens in src/, data/, notebooks/
+          HARDCODED_KEYS=$(grep -rnE '(sk-[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{35}|ghp_[A-Za-z0-9]{30,}|gho_[A-Za-z0-9]{30,})' src/ data/ notebooks/ 2>/dev/null || true)
+          if [ -n "$HARDCODED_KEYS" ]; then
+            STATUS="FAIL"
+            NOTES="${NOTES}\n- **FAIL:** Potential hardcoded API key/token detected."
+          else
+            NOTES="${NOTES}\n- **PASS:** Zero hardcoded API keys/tokens in \`src/\`, \`data/\`, \`notebooks/\`."
+          fi
+
+          # 3. Zero Google Colab imports (BITS Remote Lab required)
+          COLAB_HITS=$(grep -rnE 'google\.colab' src/ notebooks/ 2>/dev/null || true)
+          if [ -n "$COLAB_HITS" ]; then
+            STATUS="FAIL"
+            NOTES="${NOTES}\n- **FAIL:** Forbidden \`google.colab\` import found (BITS Remote Lab required)."
+          else
+            NOTES="${NOTES}\n- **PASS:** Zero \`google.colab\` imports (BITS Remote Lab compliant)."
+          fi
+
+          echo "status=${STATUS}" >> "$GITHUB_OUTPUT"
+          {
+            echo "notes<<EOF"
+            printf "%b\n" "$NOTES"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+          printf "%b\n" "$NOTES"
+          if [ "$STATUS" != "PASS" ]; then
+            exit 1
+          fi
+
+      - name: Run Pytest Suite
+        id: pytest
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          pytest -v --tb=short > pytest_output.txt 2>&1
+          EXIT_CODE=$?
+          cat pytest_output.txt
+          echo "exit_code=${EXIT_CODE}" >> "$GITHUB_OUTPUT"
+          if [ "$EXIT_CODE" -eq 0 ]; then
+            echo "status=PASS" >> "$GITHUB_OUTPUT"
+          else
+            echo "status=FAIL" >> "$GITHUB_OUTPUT"
+          fi
+          exit $EXIT_CODE
+
+      - name: Post Automated PR Review Summary
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const marker = '<!-- itassist-pr-ci-review -->';
+            const guardStatus = '${{ steps.guardrails.outputs.status }}' || 'FAIL';
+            const pytestStatus = '${{ steps.pytest.outputs.status }}' || 'FAIL';
+            const guardNotes = `${{ steps.guardrails.outputs.notes }}`.trim();
+
+            let pytestTail = 'No pytest output captured.';
+            if (fs.existsSync('pytest_output.txt')) {
+              const lines = fs.readFileSync('pytest_output.txt', 'utf8').trim().split('\n');
+              pytestTail = lines.slice(-35).join('\n');
+            }
+
+            const overall = (guardStatus === 'PASS' && pytestStatus === 'PASS')
+              ? '✅ **PASS — Ready for Peer Review**'
+              : '❌ **FAIL — Action Required Before Merge**';
+
+            const body = [
+              marker,
+              '### 🤖 ITAssist Automated PR CI & Policy Review',
+              '',
+              `**Overall Verdict:** ${overall}`,
+              '',
+              '| Check | Status |',
+              '| :--- | :---: |',
+              `| BITS PS2 Policy & Security Guardrails | ${guardStatus === 'PASS' ? '✅ PASS' : '❌ FAIL'} |`,
+              `| Automated Test Suite (\`pytest -v\`) | ${pytestStatus === 'PASS' ? '✅ PASS' : '❌ FAIL'} |`,
+              '',
+              '#### Guardrail Details',
+              guardNotes,
+              '',
+              '<details>',
+              '<summary>Pytest Output (last 35 lines)</summary>',
+              '',
+              '```text',
+              pytestTail,
+              '```',
+              '</details>',
+            ].join('\n');
+
+            const { owner, repo } = context.repo;
+            const issue_number = context.payload.pull_request.number;
+            const comments = await github.rest.issues.listComments({
+              owner,
+              repo,
+              issue_number,
+              per_page: 50,
+            });
+            const existing = comments.data.find(
+              (c) => c.body && c.body.includes(marker)
+            );
+
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number,
+                body,
+              });
+            }
