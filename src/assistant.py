@@ -148,6 +148,25 @@ class ToolExecutorProtocol(Protocol):
 # ---------------------------------------------------------------------------
 
 
+_RAG_MODE_ALIASES: Dict[str, RAGMode] = {
+    "hybrid_rag_memory": RAGMode.HYBRID_RAG_PLUS_BOUNDED_MEMORY,
+    "hybrid_rag_plus_bounded_memory": RAGMode.HYBRID_RAG_PLUS_BOUNDED_MEMORY,
+    "rag_only_no_memory": RAGMode.RAG_ONLY_NO_MEMORY,
+    "memory_only_no_rag": RAGMode.MEMORY_ONLY_NO_RAG,
+}
+
+
+def _normalize_rag_mode(rag_mode: RAGMode | str) -> RAGMode:
+    if isinstance(rag_mode, RAGMode):
+        return rag_mode
+    key = str(rag_mode).strip().lower()
+    if key in _RAG_MODE_ALIASES:
+        return _RAG_MODE_ALIASES[key]
+    raise ValueError(
+        f"Unsupported rag_mode '{rag_mode}'. Expected one of {sorted(_RAG_MODE_ALIASES.keys())}."
+    )
+
+
 class HybridAssistant:
     """Single unified ITAssist engine coordinating Planner, Worker, and Verifier.
 
@@ -167,7 +186,7 @@ class HybridAssistant:
         rag_engine: Optional[RAGEngineProtocol] = None,
         tool_executor: Optional[ToolExecutorProtocol] = None,
         assistant_mode: AssistantMode = AssistantMode.HYBRID,
-        rag_mode: RAGMode = RAGMode.HYBRID_RAG_PLUS_BOUNDED_MEMORY,
+        rag_mode: RAGMode | str = RAGMode.HYBRID_RAG_PLUS_BOUNDED_MEMORY,
         enable_rag: Optional[bool] = None,
         enable_memory: Optional[bool] = None,
         enable_tools: bool = True,
@@ -179,18 +198,18 @@ class HybridAssistant:
         self.rag_engine = rag_engine
         self.tool_executor = tool_executor
         self.assistant_mode = assistant_mode
-        self.rag_mode = rag_mode
+        self.rag_mode = _normalize_rag_mode(rag_mode)
 
         # Resolve RAG & memory toggles consistently from RAGMode unless explicitly overridden
         self.enable_rag = (
             enable_rag
             if enable_rag is not None
-            else rag_mode != RAGMode.MEMORY_ONLY_NO_RAG
+            else self.rag_mode != RAGMode.MEMORY_ONLY_NO_RAG
         )
         self.enable_memory = (
             enable_memory
             if enable_memory is not None
-            else rag_mode != RAGMode.RAG_ONLY_NO_MEMORY
+            else self.rag_mode != RAGMode.RAG_ONLY_NO_MEMORY
         )
         self.enable_tools = enable_tools
 
@@ -198,6 +217,12 @@ class HybridAssistant:
             session_id=session_id or f"sess-{uuid.uuid4().hex[:8]}"
         )
         self.turn_logs: List[TurnLog] = []
+
+    def set_rag_mode(self, rag_mode: RAGMode | str) -> None:
+        """Runtime toggle for Task 3 & Task 5 controlled RAG/Memory ablations."""
+        self.rag_mode = _normalize_rag_mode(rag_mode)
+        self.enable_rag = self.rag_mode != RAGMode.MEMORY_ONLY_NO_RAG
+        self.enable_memory = self.rag_mode != RAGMode.RAG_ONLY_NO_MEMORY
 
     def get_state_snapshot(self) -> SessionState:
         """Return a defensive deep copy of structured workflow SessionState."""
@@ -299,6 +324,8 @@ class HybridAssistant:
         start = time.perf_counter()
         self.state.turn_count += 1
         prior_state = self.state.workflow_state
+        prior_workflow = self.state.active_workflow
+        prior_slots_snapshot = dict(self.state.slots)
 
         (
             nlu,
@@ -329,12 +356,21 @@ class HybridAssistant:
                 use_rag=self.enable_rag,
                 use_memory=self.enable_memory,
             )
-            response_text = rag_resp.answer
-            dialogue_policy = (
-                "rag_policy_qa_abstained"
-                if rag_resp.abstained
-                else "rag_policy_qa_grounded"
+            # Invariant guard: mid-workflow policy QA must never corrupt active workflow slots
+            assert self.state.slots == prior_slots_snapshot, (
+                "Invariant violation: mid-workflow policy QA mutated SessionState.slots."
             )
+            assert self.state.active_workflow == prior_workflow, (
+                "Invariant violation: mid-workflow policy QA mutated SessionState.active_workflow."
+            )
+            updated_state = prior_state
+            response_text = rag_resp.answer
+            if not self.enable_rag:
+                dialogue_policy = "memory_only_no_rag"
+            elif rag_resp.abstained:
+                dialogue_policy = "rag_policy_qa_abstained"
+            else:
+                dialogue_policy = "rag_policy_qa_grounded"
 
         self.state.workflow_state = updated_state
 

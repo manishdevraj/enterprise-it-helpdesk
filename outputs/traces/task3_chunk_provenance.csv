@@ -1,0 +1,40 @@
+chunk_id,doc_id,section,word_count,preview
+DOC01#C01,DOC01,1. Purpose & Asset Identification,85,"## 1. Purpose & Asset Identification This policy governs standard lifecycle hardware refreshes, warranty repairs, out-of-warranty replacemen"
+DOC01#C02,DOC01,2. Standard Refresh Cycles,66,## 2. Standard Refresh Cycles Corporate laptops follow a **36-month (3-year)** standard hardware refresh cycle from the original purchase da
+DOC01#C03,DOC01,3. Early Replacement & Warranty Coverage,124,## 3. Early Replacement & Warranty Coverage Employees may submit a `hardware_replacement_request` prior to the 36-month refresh cycle for fi
+DOC01#C04,DOC01,4. Theft or Loss Protocol (`theft_loss`),80,"## 4. Theft or Loss Protocol (`theft_loss`) If a corporate laptop or workstation is lost or stolen, the employee must notify ITAssist and Co"
+DOC02#C01,DOC02,1. Eligibility Criteria,104,"## 1. Eligibility Criteria ITAssist maintains a regional pool of pre-imaged, BitLocker/FileVault-encrypted loaner laptops to minimize employ"
+DOC02#C02,DOC02,2. Dispatch & Pickup SLAs,75,## 2. Dispatch & Pickup SLAs Loaner fulfillment speed depends on the validated ticket urgency level: - **Urgent (`urgency = urgent`):** Same
+DOC02#C03,DOC02,3. Checkout Duration & Extensions,50,## 3. Checkout Duration & Extensions The maximum standard loaner checkout period is **14 calendar days**. If primary hardware repair or vend
+DOC02#C04,DOC02,4. Return Requirements & Overdue Escalation,107,## 4. Return Requirements & Overdue Escalation Employees must return the loaner laptop together with its original power adapter within 2 bus
+DOC03#C01,DOC03,1. Approved Software Catalog & Seat Management,111,## 1. Approved Software Catalog & Seat Management All commercial and developer software must be requested through `software_access_request` 
+DOC03#C02,DOC03,2. Access Tiers & Role-Band Eligibility,95,## 2. Access Tiers & Role-Band Eligibility ITAssist enforces exactly two valid access tiers: `standard` and `elevated`. Values such as `admi
+DOC03#C03,DOC03,3. Approval Tiers & Cost Thresholds,131,## 3. Approval Tiers & Cost Thresholds Every software access request requires a non-empty `business_justification` of at least **10 non-whit
+DOC03#C04,DOC03,4. License Reclamation & Chargebacks,49,## 4. License Reclamation & Chargebacks Software subscription fees are billed annually to the requesting employee's department cost center. 
+DOC04#C01,DOC04,1. Corporate VPN Baseline,53,"## 1. Corporate VPN Baseline All remote employees connecting to internal source repositories, staging clusters, ERP systems, or internal wik"
+DOC04#C02,DOC04,2. VPN Split-Tunnel Eligibility (`VPN_SplitTunnel`),135,## 2. VPN Split-Tunnel Eligibility (`VPN_SplitTunnel`) Split-tunnel VPN routing (`VPN_SplitTunnel`) allows approved local cloud and containe
+DOC04#C03,DOC04,3. Mandatory Multi-Factor Authentication (MFA),95,"## 3. Mandatory Multi-Factor Authentication (MFA) Strong phishing-resistant MFA is required for all SSO, VPN, and privileged IT portal sessi"
+DOC04#C04,DOC04,4. Session Timeouts & Automatic Revocation,57,## 4. Session Timeouts & Automatic Revocation Active VPN sessions expire automatically after **12 hours** and require fresh MFA re-authentic
+DOC05#C01,DOC05,1. Service Level Agreement (SLA) Targets,157,## 1. Service Level Agreement (SLA) Targets ITAssist categorizes all hardware replacement and software access tickets into two operational u
+DOC05#C02,DOC05,2. Multi-Tier Escalation Matrix,106,## 2. Multi-Tier Escalation Matrix Tickets automatically escalate across three operational tiers whenever SLA thresholds or security trigger
+DOC05#C03,DOC05,3. Mandatory Confirmation & Audit Governance,65,## 3. Mandatory Confirmation & Audit Governance Before ITAssist commits any state-changing ticket (`create_it_ticket`) to the `service_ticke
+DOC06#C01,DOC06,1. Principle of Least Privilege & Role-Based Access Control (RBAC),65,"## 1. Principle of Least Privilege & Role-Based Access Control (RBAC) All enterprise systems, developer tools, and endpoint permissions foll"
+DOC06#C02,DOC06,2. Time-Bound Elevated Access & Quarterly Recertification,90,## 2. Time-Bound Elevated Access & Quarterly Recertification When operational duties genuinely require `elevated` access (such as `Docker_Bu
+DOC06#C03,DOC06,3. Security Controls & Prohibited Actions,98,"## 3. Security Controls & Prohibited Actions To protect enterprise infrastructure and prevent privilege abuse, the following actions are str"
+DOC06#C04,DOC06,4. Security Incident Reporting SLA,44,"## 4. Security Incident Reporting SLA Employees who suspect phishing, unauthorized account access, malware execution, or data exposure must "
+DOC07#C01,DOC07,1. Permitted BYOD Scope,63,"## 1. Permitted BYOD Scope Employees may optionally enroll personal smartphones and tablets (iOS and Android) to access corporate email, cal"
+DOC07#C02,DOC07,2. Mandatory MDM Enrollment & Compliance Controls,119,"## 2. Mandatory MDM Enrollment & Compliance Controls Before corporate email or chat synchronization is enabled on a personal mobile device, "
+DOC07#C03,DOC07,3. Remote Wipe Scope (BYOD vs. Corporate Assets),82,## 3. Remote Wipe Scope (BYOD vs. Corporate Assets) ITAssist enforces a strict distinction between personal and corporate-owned hardware dur
+DOC07#C04,DOC07,4. Telecom Stipend & Repair Responsibility,63,"## 4. Telecom Stipend & Repair Responsibility Active employees with an enrolled, compliant BYOD mobile device are eligible for a **$50 USD p"
+DOC08#C01,DOC08,1. Mandatory Full-Disk Encryption (FDE),76,"## 1. Mandatory Full-Disk Encryption (FDE) 100% of corporate-owned laptops (`AST-LT-*`), desktop workstations (`AST-DT-*`), and loaner devic"
+DOC08#C02,DOC08,2. Recovery Key Escrow & Lockout Procedure,87,## 2. Recovery Key Escrow & Lockout Procedure Every 48-digit BitLocker recovery key and FileVault personal recovery key is automatically esc
+DOC08#C03,DOC08,3. Automated Endpoint Cloud Backup & Retention,86,"## 3. Automated Endpoint Cloud Backup & Retention Corporate endpoints automatically synchronize the `Documents`, `Desktop`, and designated `"
+DOC08#C04,DOC08,4. Removable Media & External USB Restrictions,49,## 4. Removable Media & External USB Restrictions Unencrypted external USB flash drives and personal hard drives are blocked from write acce
+DOC09#C01,DOC09,1. New-Hire Asset Onboarding,100,"## 1. New-Hire Asset Onboarding When HR creates a verified employee record (`employment_status = active`) in the identity directory, IT Asse"
+DOC09#C02,DOC09,2. Role Transfers & Internal Asset Reassignment,74,"## 2. Role Transfers & Internal Asset Reassignment When an employee transfers between departments or receives a promotion (for example, movi"
+DOC09#C03,DOC09,3. Offboarding Asset Return & Account Deactivation,127,## 3. Offboarding Asset Return & Account Deactivation When an employee enters offboarding (`employment_status = offboarding` or `terminated`
+DOC09#C04,DOC09,4. Unreturned Asset Escalation & Remote Lock,48,"## 4. Unreturned Asset Escalation & Remote Lock If a departing employee fails to return corporate hardware by the deadline, IT Operations tr"
+DOC10#C01,DOC10,1. OS Boot Failure & BitLocker Recovery (`os_boot_failure`),155,## 1. OS Boot Failure & BitLocker Recovery (`os_boot_failure`) Before submitting an `urgent` `hardware_replacement_request` for an operating
+DOC10#C02,DOC10,2. Rapid Battery Drain & Swollen Battery (`battery_failure`),89,"## 2. Rapid Battery Drain & Swollen Battery (`battery_failure`) To diagnose suspected `battery_failure`, generate a battery health report: -"
+DOC10#C03,DOC10,"3. Cracked Screen & Keyboard Faults (`screen_damage`, `keyboard_fault`)",60,"## 3. Cracked Screen & Keyboard Faults (`screen_damage`, `keyboard_fault`) For `screen_damage` or `keyboard_fault` where the machine still p"
+DOC10#C04,DOC10,4. VPN & MFA Connectivity Diagnostics,79,## 4. VPN & MFA Connectivity Diagnostics If the corporate VPN client fails to connect: 1. Confirm your FIDO2 key or Corporate Authenticator 

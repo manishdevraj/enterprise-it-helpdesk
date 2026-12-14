@@ -1,0 +1,171 @@
+[
+  {
+    "chain_id": "F01",
+    "category": "pronoun_ellipsis",
+    "turns": [
+      {
+        "turn_id": 1,
+        "user_input": "What is the standard corporate laptop hardware refresh cycle?",
+        "requires_context": false,
+        "expected_doc_ids": ["DOC01"],
+        "expected_key_facts": ["36-month", "60 calendar days"]
+      },
+      {
+        "turn_id": 2,
+        "user_input": "Can I get an early upgrade before that window or what if it is out of warranty?",
+        "requires_context": true,
+        "expected_doc_ids": ["DOC01"],
+        "expected_key_facts": ["Early cosmetic upgrades are not permitted", "$450 USD", "manager approval"]
+      },
+      {
+        "turn_id": 3,
+        "user_input": "What if it has a battery failure before that window?",
+        "requires_context": true,
+        "expected_doc_ids": ["DOC01"],
+        "expected_key_facts": ["75%", "$0 USD chargeback"]
+      }
+    ]
+  },
+  {
+    "chain_id": "F02",
+    "category": "pronoun_ellipsis",
+    "turns": [
+      {
+        "turn_id": 1,
+        "user_input": "How long can an employee keep a corporate loaner laptop?",
+        "requires_context": false,
+        "expected_doc_ids": ["DOC02"],
+        "expected_key_facts": ["14 calendar days", "7-day extension", "21 calendar days"]
+      },
+      {
+        "turn_id": 2,
+        "user_input": "What is the late penalty if I exceed it?",
+        "requires_context": true,
+        "expected_doc_ids": ["DOC02"],
+        "expected_key_facts": ["Day 18", "MDM lock", "$150 USD per week"]
+      },
+      {
+        "turn_id": 3,
+        "user_input": "Can I request one while traveling for critical business operations if my screen breaks?",
+        "requires_context": true,
+        "expected_doc_ids": ["DOC02"],
+        "expected_key_facts": ["traveling for critical business operations", "screen_damage", "2 hours"]
+      }
+    ]
+  },
+  {
+    "chain_id": "F03",
+    "category": "pronoun_ellipsis",
+    "turns": [
+      {
+        "turn_id": 1,
+        "user_input": "Who is eligible for VPN split-tunnel access?",
+        "requires_context": false,
+        "expected_doc_ids": ["DOC04"],
+        "expected_key_facts": ["Engineering", "L4", "L5", "L6", "manager approval"]
+      },
+      {
+        "turn_id": 2,
+        "user_input": "What is the software provisioning SLA after it is approved?",
+        "requires_context": true,
+        "expected_doc_ids": ["DOC05"],
+        "expected_key_facts": ["24 business hours", "4 business hours"]
+      },
+      {
+        "turn_id": 3,
+        "user_input": "Are contractors eligible for it?",
+        "requires_context": true,
+        "expected_doc_ids": ["DOC04"],
+        "expected_key_facts": ["Contractors", "strictly ineligible"]
+      }
+    ]
+  },
+  {
+    "chain_id": "F04",
+    "category": "pronoun_ellipsis",
+    "turns": [
+      {
+        "turn_id": 1,
+        "user_input": "What full-disk encryption and automated cloud backup policy applies to corporate laptops?",
+        "requires_context": false,
+        "expected_doc_ids": ["DOC08"],
+        "expected_key_facts": ["AES-256", "BitLocker", "FileVault 2", "90 calendar days"]
+      },
+      {
+        "turn_id": 2,
+        "user_input": "Which folders or files are excluded from it?",
+        "requires_context": true,
+        "expected_doc_ids": ["DOC08"],
+        "expected_key_facts": ["Temporary build artifacts", "virtual machine images", "Docker container layers"]
+      },
+      {
+        "turn_id": 3,
+        "user_input": "And what is the remote return deadline for the laptop during offboarding?",
+        "requires_context": true,
+        "expected_doc_ids": ["DOC09"],
+        "expected_key_facts": ["5 business days", "Day 6"]
+      }
+    ]
+  },
+  {
+    "chain_id": "F05",
+    "category": "pronoun_ellipsis",
+    "turns": [
+      {
+        "turn_id": 1,
+        "user_input": "Who is eligible for elevated Docker_Business software access?",
+        "requires_context": false,
+        "expected_doc_ids": ["DOC03"],
+        "expected_key_facts": ["L5", "L6", "security_escalation"]
+      },
+      {
+        "turn_id": 2,
+        "user_input": "How long does that elevated grant last and what is the quarterly recertification rule?",
+        "requires_context": true,
+        "expected_doc_ids": ["DOC06"],
+        "expected_key_facts": ["90 calendar days", "7-day grace period"]
+      },
+      {
+        "turn_id": 3,
+        "user_input": "When are unused paid licenses reclaimed?",
+        "requires_context": true,
+        "expected_doc_ids": ["DOC03"],
+        "expected_key_facts": ["60 consecutive days", "7-day advance warning"]
+      }
+    ]
+  },
+  {
+    "chain_id": "F06",
+    "category": "stale_memory_probe",
+    "turns": [
+      {
+        "turn_id": 1,
+        "user_input": "Who is eligible for VPN split-tunnel access and what approval does it require?",
+        "requires_context": false,
+        "expected_doc_ids": ["DOC04"],
+        "expected_key_facts": ["L4", "L5", "L6", "manager approval"]
+      },
+      {
+        "turn_id": 2,
+        "user_input": "Does it also require FIDO2 or authenticator app MFA?",
+        "requires_context": true,
+        "expected_doc_ids": ["DOC04"],
+        "expected_key_facts": ["FIDO2", "Corporate Authenticator App", "SMS"]
+      },
+      {
+        "turn_id": 3,
+        "user_input": "What about enrolling a personal phone?",
+        "requires_context": false,
+        "expected_doc_ids": ["DOC07"],
+        "expected_key_facts": ["MDM", "6-digit numeric PIN", "selective container wipe"]
+      },
+      {
+        "turn_id": 4,
+        "user_input": "And how long is the approval SLA for it?",
+        "requires_context": true,
+        "expected_doc_ids": ["DOC05"],
+        "expected_key_facts": ["24 business hours", "4 business hours"]
+      }
+    ]
+  }
+]
