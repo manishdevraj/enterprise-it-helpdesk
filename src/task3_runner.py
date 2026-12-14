@@ -137,7 +137,7 @@ def _save_ablation_chart(summary_rows: List[Dict[str, Any]], figure_path: Path) 
 
 def run_task3_15qa(
     assistant: HybridAssistant,
-    output_dir: Path | str = "outputs/traces",
+    output_dir: Path | str = REPO_ROOT / "outputs" / "traces",
     qa_path: Path | str = DEFAULT_QA_PATH,
 ) -> List[Dict[str, Any]]:
     """Run all 15 questions from rag_questions_15.json live through HybridAssistant."""
@@ -223,8 +223,8 @@ def run_task3_15qa(
 
 def run_task3_followups_and_ablation(
     assistant: HybridAssistant,
-    output_dir: Path | str = "outputs/traces",
-    figures_dir: Path | str = "outputs/figures",
+    output_dir: Path | str = REPO_ROOT / "outputs" / "traces",
+    figures_dir: Path | str = REPO_ROOT / "outputs" / "figures",
     followups_path: Path | str = DEFAULT_FOLLOWUPS_PATH,
 ) -> Dict[str, Any]:
     """Execute F01–F06 live across all 3 RAG/Memory modes and capture F06 Turn 4 inspection."""
