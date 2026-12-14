@@ -159,6 +159,22 @@ def build_zip_name(group: str, regno: str, firstname: str, ps: str) -> str:
     return f"{clean(group)}_{clean(regno)}_{clean(firstname)}_NLP_Assignment1_{clean(ps)}.zip"
 
 
+def _scan_for_mock_traces(files: List[Path]) -> List[str]:
+    """Ensure final Remote Lab traces do not contain offline-hash or pytest-mock markers."""
+    findings: List[str] = []
+    markers = ("offline-hash-256d-fallback", "mock-offline-pytest-v1")
+    for path in files:
+        if "outputs/traces" not in str(path.as_posix()):
+            continue
+        if path.suffix.lower() not in {".csv", ".json", ".jsonl"}:
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        for marker in markers:
+            if marker in text:
+                findings.append(f"{path.relative_to(REPO_ROOT)} contains non-Remote-Lab marker '{marker}'")
+    return findings
+
+
 def main(argv: List[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Verify and package BITS Pilani NLP Assignment 1 submission into ONE clean zip."
@@ -195,6 +211,7 @@ def main(argv: List[str] | None = None) -> int:
 
     files, missing = collect_submission_files(pdf_path)
     secret_hits = _scan_for_secrets(files)
+    mock_hits = _scan_for_mock_traces(files)
 
     zip_filename = build_zip_name(args.group, args.regno, args.firstname, args.ps)
     out_dir = Path(args.output_dir)
@@ -210,6 +227,12 @@ def main(argv: List[str] | None = None) -> int:
         for hit in secret_hits:
             print(f"  - {hit}")
         return 2
+
+    if mock_hits:
+        print("\n[FAIL] Offline/mock trace markers detected — re-run notebook in BITS Remote Lab first:")
+        for hit in mock_hits:
+            print(f"  - {hit}")
+        return 3
 
     if missing:
         print("\n[FAIL] Missing required Remote Lab / submission deliverables:")
