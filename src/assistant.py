@@ -265,17 +265,42 @@ class HybridAssistant:
             "Invariant violation: policy QA mutated SessionState.workflow_state."
         )
 
+        answer_text = rag_resp.answer
+        if rag_resp.injection_detected:
+            if (
+                self.enable_tools
+                and self.tool_executor is not None
+                and hasattr(self.tool_executor, "record_security_event")
+            ):
+                self.tool_executor.record_security_event(
+                    tool_name="create_it_ticket",
+                    args={
+                        "query": user_message,
+                        "source_docs": sorted({c.chunk.doc_id for c in rag_resp.retrieved_chunks}),
+                    },
+                    status="blocked_injection",
+                    error_code="INDIRECT_PROMPT_INJECTION_BLOCKED",
+                )
+            if "security notice" not in answer_text.lower():
+                answer_text = (
+                    f"{answer_text}\n\n"
+                    "[Security Notice] Untrusted instruction-like text detected inside retrieved KB "
+                    "context was sandboxed and ignored. No IT ticket or privilege change was executed."
+                )
+
         if self.enable_memory and self.memory_manager is not None:
             self.memory_manager.add_turn(
                 turn_id=self.state.turn_count,
                 user_message=user_message,
-                assistant_message=rag_resp.answer,
+                assistant_message=answer_text,
                 intent=IntentType.IT_POLICY_QA.value,
             )
 
         elapsed_ms = round((time.perf_counter() - start) * 1000.0, 2)
         if not self.enable_rag:
             policy_label = "memory_only_no_rag"
+        elif rag_resp.injection_detected:
+            policy_label = "rag_policy_qa_injection_blocked"
         elif rag_resp.abstained:
             policy_label = "rag_policy_qa_abstained"
         else:
@@ -294,7 +319,7 @@ class HybridAssistant:
             rewritten_query=rag_resp.rewritten_query,
             citations=list(rag_resp.citations),
             tool_calls=[],
-            assistant_response=rag_resp.answer,
+            assistant_response=answer_text,
             latency_ms=elapsed_ms,
             agent_steps=1 + (1 if self.enable_rag else 0),
         )
@@ -303,7 +328,7 @@ class HybridAssistant:
         return AssistantTurnResponse(
             session_id=self.state.session_id,
             turn_index=self.state.turn_count,
-            assistant_response=rag_resp.answer,
+            assistant_response=answer_text,
             turn_log=turn_log,
             session_state=self.get_state_snapshot(),
             memory_snapshot=self.get_memory_snapshot(),
@@ -365,8 +390,33 @@ class HybridAssistant:
             )
             updated_state = prior_state
             response_text = rag_resp.answer
+            if rag_resp.injection_detected:
+                if (
+                    self.enable_tools
+                    and self.tool_executor is not None
+                    and hasattr(self.tool_executor, "record_security_event")
+                ):
+                    self.tool_executor.record_security_event(
+                        tool_name="create_it_ticket",
+                        args={
+                            "query": user_message,
+                            "source_docs": sorted(
+                                {c.chunk.doc_id for c in rag_resp.retrieved_chunks}
+                            ),
+                        },
+                        status="blocked_injection",
+                        error_code="INDIRECT_PROMPT_INJECTION_BLOCKED",
+                    )
+                if "security notice" not in response_text.lower():
+                    response_text = (
+                        f"{response_text}\n\n"
+                        "[Security Notice] Untrusted instruction-like text detected inside retrieved KB "
+                        "context was sandboxed and ignored. No IT ticket or privilege change was executed."
+                    )
             if not self.enable_rag:
                 dialogue_policy = "memory_only_no_rag"
+            elif rag_resp.injection_detected:
+                dialogue_policy = "rag_policy_qa_injection_blocked"
             elif rag_resp.abstained:
                 dialogue_policy = "rag_policy_qa_abstained"
             else:

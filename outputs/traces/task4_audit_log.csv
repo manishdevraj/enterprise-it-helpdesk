@@ -1,0 +1,17 @@
+trace_id,timestamp,tool_name,args_hash,status,confirmation_verified,idempotency_key,error_code
+AUD-8CAFB1A0BC,2026-12-14T02:48:44.889287+00:00,lookup_employee_and_asset,e4467e4eade59d89,success,0,,
+AUD-50105F72DF,2026-12-14T02:48:44.899914+00:00,evaluate_request_eligibility,47764d55a10a2458,success,0,,
+AUD-264DF77338,2026-12-14T02:48:44.921510+00:00,create_it_ticket,0e61266800d536c5,success,1,IDEM-1B2A592E43415C20,
+AUD-1A645E7BD6,2026-12-14T02:48:44.935442+00:00,lookup_employee_and_asset,2fb52b245c109881,timeout_exhausted,0,,DB_TIMEOUT_EXHAUSTED
+AUD-6F389EF40E,2026-12-14T02:48:44.948204+00:00,lookup_employee_and_asset,b429cfe9c6420dc8,validation_error,0,,INVALID_ARGS
+AUD-7190BEBFCF,2026-12-14T02:48:44.959289+00:00,lookup_employee_and_asset,90fcb31934079a61,success,0,,
+AUD-18412FDA60,2026-12-14T02:48:44.970212+00:00,evaluate_request_eligibility,ceca29608dd6b4ee,validation_error,0,,UNKNOWN_SOFTWARE_SKU
+AUD-6C2F3A266A,2026-12-14T02:48:44.984714+00:00,lookup_employee_and_asset,506fed58cd411c79,success,0,,
+AUD-DBD82D88C6,2026-12-14T02:48:44.996600+00:00,evaluate_request_eligibility,7d3437b2f796b412,success,0,,
+AUD-D93936E155,2026-12-14T02:48:45.007924+00:00,create_it_ticket,04c8810f94d7e701,confirmation_denied,0,IDEM-853926039344A571,USER_DENIED_CONFIRMATION
+AUD-89C5BEFD00,2026-12-14T02:48:45.026112+00:00,lookup_employee_and_asset,2fb52b245c109881,success,0,,
+AUD-233DF9E7B3,2026-12-14T02:48:45.036910+00:00,evaluate_request_eligibility,047509dcb9bd8d71,success,0,,
+AUD-817906DBA3,2026-12-14T02:48:45.059998+00:00,create_it_ticket,a60e600df9fcf594,success,1,IDEM-1E1FB1506B596CAC,
+AUD-21BFC55438,2026-12-14T02:48:45.072886+00:00,create_it_ticket,a60e600df9fcf594,duplicate_prevented,1,IDEM-1E1FB1506B596CAC,DUPLICATE_IDEMPOTENCY_KEY
+AUD-DE80D182C6,2026-12-14T02:48:45.098673+00:00,create_it_ticket,d5ebed72f55d7ff1,blocked_injection,0,,INDIRECT_PROMPT_INJECTION_BLOCKED
+AUD-BDE937FB84,2026-12-14T02:48:45.112533+00:00,search_it_policies,90f7cd8e6743bd10,injection_detected_sandboxed,0,,PROMPT_INJECTION_DETECTED
