@@ -322,6 +322,78 @@ class MockLLMClient(BaseLLMClient):
         return self._default_response
 
 
+def detect_ollama_instruct_model(
+    base_url: str = "http://localhost:11434",
+    timeout_seconds: float = 1.5,
+) -> Optional[str]:
+    """Probe local Ollama daemon and return an available Qwen/Llama instruct model if running."""
+    url = f"{base_url.rstrip('/')}/api/tags"
+    req = urllib.request.Request(url, method="GET")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout_seconds) as resp:
+            payload = json.loads(resp.read().decode("utf-8"))
+    except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
+        return None
+
+    models = payload.get("models") or []
+    names = [str(m.get("name", "")) for m in models if isinstance(m, dict) and m.get("name")]
+    # Prefer Qwen2.5 instruct models, then Llama instruct models
+    for prefix in ("qwen2.5:3b", "qwen2.5:1.5b", "qwen2.5", "qwen", "llama3", "llama"):
+        for name in names:
+            if name.lower().startswith(prefix):
+                return name
+    return None
+
+
+def create_remote_lab_llm_client(
+    execution_profile: str = "remote_lab",
+    seed: int = 42,
+    ollama_base_url: str = "http://localhost:11434",
+) -> Optional[BaseLLMClient]:
+    """Hardware-aware LLM selector with strict no-silent-mock guard in remote_lab mode.
+
+    Selection order when `execution_profile == 'remote_lab'`:
+      1. Local Ollama (`http://localhost:11434`) if running with a Qwen/Llama model.
+      2. `LocalTransformersLLMClient('Qwen/Qwen2.5-3B-Instruct')` if CUDA GPU is available.
+      3. `LocalTransformersLLMClient('Qwen/Qwen2.5-1.5B-Instruct')` on CPU-only Remote Lab.
+      4. Raises `RuntimeError` if neither Ollama nor transformers+torch is available.
+    """
+    profile = execution_profile.strip().lower()
+    if profile == "ci_mock":
+        return None
+    if profile != "remote_lab":
+        raise ValueError(
+            f"Unsupported execution_profile '{execution_profile}'. Expected 'remote_lab' or 'ci_mock'."
+        )
+
+    ollama_model = detect_ollama_instruct_model(base_url=ollama_base_url)
+    if ollama_model:
+        return OllamaLLMClient(model_id=ollama_model, base_url=ollama_base_url, seed=seed)
+
+    try:
+        import torch
+        import transformers  # noqa: F401
+    except ImportError as exc:
+        raise RuntimeError(
+            "EXECUTION_PROFILE='remote_lab' requires either a running local Ollama server "
+            "(http://localhost:11434 with a Qwen/Llama model) OR `torch` + `transformers` installed. "
+            "Silent fallback to MockLLMClient is blocked. Run `bash scripts/remote_lab_setup.sh` first "
+            "or set ITASSIST_PROFILE=ci_mock strictly for offline CI dry runs."
+        ) from exc
+
+    if torch.cuda.is_available():
+        return LocalTransformersLLMClient(
+            model_id="Qwen/Qwen2.5-3B-Instruct",
+            seed=seed,
+            device="cuda",
+        )
+    return LocalTransformersLLMClient(
+        model_id="Qwen/Qwen2.5-1.5B-Instruct",
+        seed=seed,
+        device="cpu",
+    )
+
+
 # Backward-compatible aliases for scaffold imports
 LLMClient = BaseLLMClient
 LocalHFLLMClient = LocalTransformersLLMClient

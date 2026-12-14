@@ -155,9 +155,13 @@ class HybridRAGEngine:
                 import sentence_transformers  # noqa: F401
 
                 self.embedding_backend = self.embedding_model_id
-            except ImportError:
+            except ImportError as exc:
                 if not allow_offline_fallback:
-                    raise
+                    raise RuntimeError(
+                        f"Dense embedding model '{self.embedding_model_id}' requires `sentence-transformers`. "
+                        "Silent fallback to offline-hash-256d is disabled in remote_lab mode. "
+                        "Install dependencies via `bash scripts/remote_lab_setup.sh`."
+                    ) from exc
                 self._embed_fn = offline_hash_embed
                 self.embedding_backend = "offline-hash-256d-fallback"
 
