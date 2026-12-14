@@ -232,3 +232,72 @@ def test_deny_at_confirmation_and_clean_reset() -> None:
     assert r3.session_state.workflow_state == WorkflowState.IDLE
     assert r3.session_state.active_workflow is None
     assert r3.session_state.slots == {}
+
+
+def test_task2_runner_generates_all_four_traces_and_turn_log_csv(tmp_path) -> None:
+    import csv
+    import json
+
+    from src.task2_runner import run_task2_traces
+
+    res = run_task2_traces(
+        output_dir=tmp_path,
+        cache_path=tmp_path / "t2_cache.npz",
+    )
+    traces = res["traces"]
+    assert len(traces) == 4
+    by_id = {tr["trace_id"]: tr for tr in traces}
+
+    # Trace 1: Normal completion (>=4 turns)
+    assert by_id["T2_NORMAL_HARDWARE"]["turn_count"] >= 4
+    assert by_id["T2_NORMAL_HARDWARE"]["final_state"] == "COMPLETED"
+
+    # Trace 2: Slot correction refreshes confirmation token
+    t2 = by_id["T2_SLOT_CORRECTION"]
+    assert t2["turn_count"] >= 4
+    assert t2["final_state"] == "COMPLETED"
+    assert len(t2["confirmation_tokens_seen"]) == 2
+    assert t2["turns"][-1]["filled_slots"]["asset_tag"] == "AST-MN-3012"
+    assert t2["turns"][-1]["filled_slots"]["urgency"] == "urgent"
+
+    # Trace 3: Mid-workflow live DOC03 RAG interruption, resume, cancel & reset (>=5 turns)
+    t3 = by_id["T2_INTERRUPT_RESUME_CANCEL"]
+    assert t3["turn_count"] >= 5
+    assert t3["final_state"] == "IDLE"
+    interruption_turn = t3["turns"][2]
+    assert interruption_turn["intent"] == "it_policy_qa"
+    assert interruption_turn["prior_state"] == "COLLECT_SLOTS"
+    assert interruption_turn["updated_state"] == "COLLECT_SLOTS"
+    assert any(c.startswith("[DOC03#") for c in interruption_turn["citations"])
+    assert t3["turns"][4]["updated_state"] == "CANCELLED"
+
+    # Demo 4: Hallucinated LLM slots rejected without mutating filled_slots
+    d4 = by_id["T2_LLM_SLOT_REJECTION"]
+    assert len(d4["turns"]) == 2
+    for turn in d4["turns"]:
+        assert turn["validation_status"] == "REJECTED"
+        assert len(turn["validation_errors"]) >= 1
+        assert turn["filled_slots"] == {}
+
+    # Verify persisted JSONL & CSV turn-log columns
+    jsonl_path = tmp_path / "task2_traces.jsonl"
+    csv_path = tmp_path / "task2_turn_logs.csv"
+    assert jsonl_path.exists()
+    assert len(jsonl_path.read_text(encoding="utf-8").splitlines()) == 4
+
+    with csv_path.open("r", encoding="utf-8", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    assert len(rows) == sum(tr["turn_count"] for tr in traces)
+    required_cols = {
+        "turn_id",
+        "user_input",
+        "intent",
+        "prior_state",
+        "updated_state",
+        "filled_slots",
+        "dialogue_policy",
+        "validation_status",
+        "assistant_response",
+    }
+    assert required_cols.issubset(set(rows[0].keys()))
+
