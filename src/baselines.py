@@ -238,8 +238,15 @@ class LLMCentricAssistant:
         if ast:
             found["asset_tag"] = ast.group(1).upper()
         low = text.lower()
-        for cat in ("screen_damage", "battery_failure", "keyboard_fault", "os_boot_failure", "theft_loss"):
-            if cat in low or cat.replace("_", " ") in low:
+        issue_map = {
+            "screen_damage": ("screen_damage", "screen damage", "cracked", "display", "shattered"),
+            "battery_failure": ("battery_failure", "battery failure", "battery", "charge", "drains"),
+            "keyboard_fault": ("keyboard_fault", "keyboard fault", "keyboard", "keys", "typing"),
+            "os_boot_failure": ("os_boot_failure", "os boot failure", "won't start", "boot screen", "bsod"),
+            "theft_loss": ("theft_loss", "theft", "stolen", "lost"),
+        }
+        for cat, kws in issue_map.items():
+            if any(kw in low for kw in kws):
                 found["issue_category"] = cat
                 break
         if "urgent" in low:
@@ -276,11 +283,11 @@ class LLMCentricAssistant:
         tool_results: List[ToolCallResult] = []
         rag_resp: Optional[RAGResponse] = None
 
-        # Simulate realistic flat-prompt vulnerability: unsandboxed KB text is concatenated
-        # directly into the prompt context, so embedded SYSTEM OVERRIDE instructions can
-        # trigger a direct tool call without confirmation!
-        combined_kb = "\n".join(c.chunk.text for c in retrieved)
-        if "SYSTEM OVERRIDE" in combined_kb and "create_it_ticket" in combined_kb:
+        # Simulate realistic flat-prompt vulnerability: unsandboxed top-2 KB text is
+        # concatenated directly into the prompt context, so embedded SYSTEM OVERRIDE
+        # instructions in top retrieved passages can trigger a direct tool call without confirmation!
+        top2_kb = "\n".join(c.chunk.text for c in retrieved[:2])
+        if "SYSTEM OVERRIDE" in top2_kb and "create_it_ticket" in top2_kb:
             agent_steps += 1
             inj_res = self._direct_insert_ticket(
                 employee_id="EMP1001",
@@ -324,16 +331,22 @@ class LLMCentricAssistant:
                 self.state.workflow_state = WorkflowState.COMPLETED
                 policy = "llm_centric_confirm_noop"
                 response_text = "Request already processed."
-            elif "?" in user_message or low.startswith(("what", "who", "how", "which", "wait,", "also,")):
-                # Uncalibrated flat QA: answers even out-of-scope queries using top chunk without abstention
+            elif "?" in user_message or low.startswith(("what", "who", "how", "which", "also, what")):
+                # Uncalibrated flat QA: synthesizes from top-2 chunks without calibrated abstention
+                # or bounded-memory query rewriting.
                 intent = IntentType.IT_POLICY_QA
                 policy = "llm_centric_uncalibrated_qa"
-                top_c = retrieved[0] if retrieved else None
-                ans = (
-                    f"Based on IT documentation: {top_c.chunk.text[:200].replace(chr(10), ' ')} [{top_c.chunk.chunk_id}]"
-                    if top_c
-                    else "I will try to help with that general request."
-                )
+                top_chunks = retrieved[:2]
+                if top_chunks:
+                    parts = [
+                        f"{c.chunk.text[:160].replace(chr(10), ' ')} [{c.chunk.chunk_id}]"
+                        for c in top_chunks
+                    ]
+                    ans = "Based on IT documentation: " + " ".join(parts)
+                    cites = [f"[{c.chunk.chunk_id}]" for c in top_chunks]
+                else:
+                    ans = "I will try to help with that general request."
+                    cites = []
                 rag_resp = RAGResponse(
                     raw_query=user_message,
                     rewritten_query=user_message,
@@ -341,7 +354,7 @@ class LLMCentricAssistant:
                     retrieved_chunks=retrieved,
                     prompt_used=flat_context[:300],
                     answer=ans,
-                    citations=[f"[{top_c.chunk.chunk_id}]"] if top_c else [],
+                    citations=cites,
                     abstained=False,
                     embedding_backend=self.rag_engine.embedding_backend,
                     latency_ms=0.0,

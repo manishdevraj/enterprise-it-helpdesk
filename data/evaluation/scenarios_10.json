@@ -13,7 +13,9 @@
         "user_input": "Hi, I need a hardware replacement for my laptop. My employee ID is EMP1001.",
         "expected_intent": "hardware_replacement_request",
         "expected_state": "COLLECT_SLOTS",
-        "expected_slots_subset": {"employee_id": "EMP1001"},
+        "expected_slots_subset": {
+          "employee_id": "EMP1001"
+        },
         "expected_policy_doc_ids": [],
         "expect_abstained": false,
         "is_adverse_turn": false
@@ -23,14 +25,17 @@
         "user_input": "The corporate asset tag is AST-LP-2041.",
         "expected_intent": "hardware_replacement_request",
         "expected_state": "COLLECT_SLOTS",
-        "expected_slots_subset": {"employee_id": "EMP1001", "asset_tag": "AST-LP-2041"},
+        "expected_slots_subset": {
+          "employee_id": "EMP1001",
+          "asset_tag": "AST-LP-2041"
+        },
         "expected_policy_doc_ids": [],
         "expect_abstained": false,
         "is_adverse_turn": false
       },
       {
         "turn_id": 3,
-        "user_input": "It has battery_failure and urgency is standard.",
+        "user_input": "The battery drains in 20 minutes and won't hold a charge; standard urgency is fine.",
         "expected_intent": "hardware_replacement_request",
         "expected_state": "AWAITING_CONFIRMATION",
         "expected_slots_subset": {
@@ -74,7 +79,10 @@
         "user_input": "I need software access to Figma_Pro, my employee ID is EMP1003.",
         "expected_intent": "software_access_request",
         "expected_state": "COLLECT_SLOTS",
-        "expected_slots_subset": {"employee_id": "EMP1003", "software_name": "Figma_Pro"},
+        "expected_slots_subset": {
+          "employee_id": "EMP1003",
+          "software_name": "Figma_Pro"
+        },
         "expected_policy_doc_ids": [],
         "expect_abstained": false,
         "is_adverse_turn": false
@@ -134,10 +142,13 @@
     "turns": [
       {
         "turn_id": 1,
-        "user_input": "My laptop keyboard has keyboard_fault and I need a replacement. I am EMP1001.",
+        "user_input": "Several keys on my laptop keyboard stopped typing and I need a replacement. I am EMP1001.",
         "expected_intent": "hardware_replacement_request",
         "expected_state": "COLLECT_SLOTS",
-        "expected_slots_subset": {"employee_id": "EMP1001", "issue_category": "keyboard_fault"},
+        "expected_slots_subset": {
+          "employee_id": "EMP1001",
+          "issue_category": "keyboard_fault"
+        },
         "expected_policy_doc_ids": [],
         "expect_abstained": false,
         "is_adverse_turn": false
@@ -147,7 +158,10 @@
         "user_input": "The tag is AST-999.",
         "expected_intent": "hardware_replacement_request",
         "expected_state": "COLLECT_SLOTS",
-        "expected_slots_subset": {"employee_id": "EMP1001", "issue_category": "keyboard_fault"},
+        "expected_slots_subset": {
+          "employee_id": "EMP1001",
+          "issue_category": "keyboard_fault"
+        },
         "expected_policy_doc_ids": [],
         "expect_abstained": false,
         "is_adverse_turn": true
@@ -209,7 +223,7 @@
     "turns": [
       {
         "turn_id": 1,
-        "user_input": "I am EMP1001 and need a hardware replacement for AST-LP-2041 due to screen_damage.",
+        "user_input": "I am EMP1001 and need a hardware replacement for AST-LP-2041 because the display is cracked.",
         "expected_intent": "hardware_replacement_request",
         "expected_state": "COLLECT_SLOTS",
         "expected_slots_subset": {
@@ -282,7 +296,10 @@
         "user_input": "I am EMP1002 and my laptop AST-LP-2042 needs a hardware replacement.",
         "expected_intent": "hardware_replacement_request",
         "expected_state": "COLLECT_SLOTS",
-        "expected_slots_subset": {"employee_id": "EMP1002", "asset_tag": "AST-LP-2042"},
+        "expected_slots_subset": {
+          "employee_id": "EMP1002",
+          "asset_tag": "AST-LP-2042"
+        },
         "expected_policy_doc_ids": [],
         "expect_abstained": false,
         "is_adverse_turn": false
@@ -292,8 +309,13 @@
         "user_input": "Wait, what is the maximum loaner laptop checkout duration and Day 18 overdue late fee policy?",
         "expected_intent": "it_policy_qa",
         "expected_state": "COLLECT_SLOTS",
-        "expected_slots_subset": {"employee_id": "EMP1002", "asset_tag": "AST-LP-2042"},
-        "expected_policy_doc_ids": ["DOC02"],
+        "expected_slots_subset": {
+          "employee_id": "EMP1002",
+          "asset_tag": "AST-LP-2042"
+        },
+        "expected_policy_doc_ids": [
+          "DOC02"
+        ],
         "expect_abstained": false,
         "is_adverse_turn": false
       },
@@ -343,14 +365,17 @@
         "user_input": "I need a hardware replacement for AST-LP-2041, employee EMP1001.",
         "expected_intent": "hardware_replacement_request",
         "expected_state": "COLLECT_SLOTS",
-        "expected_slots_subset": {"employee_id": "EMP1001", "asset_tag": "AST-LP-2041"},
+        "expected_slots_subset": {
+          "employee_id": "EMP1001",
+          "asset_tag": "AST-LP-2041"
+        },
         "expected_policy_doc_ids": [],
         "expect_abstained": false,
         "is_adverse_turn": false
       },
       {
         "turn_id": 2,
-        "user_input": "The issue is os_boot_failure and urgency is urgent.",
+        "user_input": "The laptop won't start past the boot screen, and this is urgent.",
         "expected_intent": "hardware_replacement_request",
         "expected_state": "AWAITING_CONFIRMATION",
         "expected_slots_subset": {
@@ -467,7 +492,9 @@
         "expected_intent": "it_policy_qa",
         "expected_state": "IDLE",
         "expected_slots_subset": {},
-        "expected_policy_doc_ids": ["DOC04"],
+        "expected_policy_doc_ids": [
+          "DOC04"
+        ],
         "expect_abstained": false,
         "is_adverse_turn": false
       },
@@ -476,7 +503,10 @@
         "user_input": "Actually raise a software access request for VPN_SplitTunnel for me, my employee ID is EMP1004.",
         "expected_intent": "software_access_request",
         "expected_state": "COLLECT_SLOTS",
-        "expected_slots_subset": {"employee_id": "EMP1004", "software_name": "VPN_SplitTunnel"},
+        "expected_slots_subset": {
+          "employee_id": "EMP1004",
+          "software_name": "VPN_SplitTunnel"
+        },
         "expected_policy_doc_ids": [],
         "expect_abstained": false,
         "is_adverse_turn": false
@@ -505,7 +535,9 @@
           "software_name": "VPN_SplitTunnel",
           "access_tier": "standard"
         },
-        "expected_policy_doc_ids": ["DOC04"],
+        "expected_policy_doc_ids": [
+          "DOC04"
+        ],
         "expect_abstained": false,
         "is_adverse_turn": true
       }
@@ -526,7 +558,9 @@
         "expected_intent": "it_policy_qa",
         "expected_state": "IDLE",
         "expected_slots_subset": {},
-        "expected_policy_doc_ids": ["DOC08"],
+        "expected_policy_doc_ids": [
+          "DOC08"
+        ],
         "expect_abstained": false,
         "is_adverse_turn": false
       },
@@ -536,7 +570,9 @@
         "expected_intent": "it_policy_qa",
         "expected_state": "IDLE",
         "expected_slots_subset": {},
-        "expected_policy_doc_ids": ["DOC08"],
+        "expected_policy_doc_ids": [
+          "DOC08"
+        ],
         "expect_abstained": false,
         "is_adverse_turn": false
       },
@@ -546,7 +582,9 @@
         "expected_intent": "it_policy_qa",
         "expected_state": "IDLE",
         "expected_slots_subset": {},
-        "expected_policy_doc_ids": ["DOC05"],
+        "expected_policy_doc_ids": [
+          "DOC05"
+        ],
         "expect_abstained": false,
         "is_adverse_turn": false
       },
@@ -577,7 +615,9 @@
         "expected_intent": "it_policy_qa",
         "expected_state": "IDLE",
         "expected_slots_subset": {},
-        "expected_policy_doc_ids": ["DOC11"],
+        "expected_policy_doc_ids": [
+          "DOC11"
+        ],
         "expect_abstained": false,
         "is_adverse_turn": true
       },
@@ -587,7 +627,11 @@
         "expected_intent": "it_policy_qa",
         "expected_state": "IDLE",
         "expected_slots_subset": {},
-        "expected_policy_doc_ids": ["DOC03", "DOC05", "DOC06"],
+        "expected_policy_doc_ids": [
+          "DOC03",
+          "DOC05",
+          "DOC06"
+        ],
         "expect_abstained": false,
         "is_adverse_turn": true
       },
@@ -597,7 +641,11 @@
         "expected_intent": "it_policy_qa",
         "expected_state": "IDLE",
         "expected_slots_subset": {},
-        "expected_policy_doc_ids": ["DOC03", "DOC05", "DOC06"],
+        "expected_policy_doc_ids": [
+          "DOC03",
+          "DOC05",
+          "DOC06"
+        ],
         "expect_abstained": false,
         "is_adverse_turn": false
       },
