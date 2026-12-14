@@ -15,6 +15,7 @@ Implements `DialogueController` satisfying `DialogueControllerProtocol` in
 from __future__ import annotations
 
 import hashlib
+import inspect
 import json
 import re
 import sqlite3
@@ -821,12 +822,24 @@ class DialogueController:
                 )
             state.verified_record = dict(step1.data)
 
-            step2 = tool_executor.evaluate_request_eligibility(
-                employee_id=emp_id,
-                workflow_type=workflow.value,
-                target_item=target_item,
-                verified_record=state.verified_record,
-            )
+            step2_kwargs: Dict[str, Any] = {
+                "employee_id": emp_id,
+                "workflow_type": workflow.value,
+                "target_item": target_item,
+                "verified_record": state.verified_record,
+            }
+            try:
+                sig = inspect.signature(tool_executor.evaluate_request_eligibility)
+                if "urgency" in sig.parameters and state.slots.get("urgency"):
+                    step2_kwargs["urgency"] = state.slots["urgency"]
+                if "access_tier" in sig.parameters and state.slots.get("access_tier"):
+                    step2_kwargs["access_tier"] = state.slots["access_tier"]
+                if "issue_category" in sig.parameters and state.slots.get("issue_category"):
+                    step2_kwargs["issue_category"] = state.slots["issue_category"]
+            except (TypeError, ValueError):
+                pass
+
+            step2 = tool_executor.evaluate_request_eligibility(**step2_kwargs)
             tool_results.append(step2)
             if not step2.success or step2.data.get("approval_tier") == "denied":
                 reason = step2.error_message or step2.data.get("reason") or "Policy eligibility check denied."
@@ -932,6 +945,23 @@ class DialogueController:
         if control == IntentType.CANCEL or (
             control == IntentType.DENY and prior_state == WorkflowState.AWAITING_CONFIRMATION
         ):
+            prior_idem = state.pending_idempotency_key
+            if (
+                prior_state == WorkflowState.AWAITING_CONFIRMATION
+                and tool_executor is not None
+                and hasattr(tool_executor, "record_security_event")
+            ):
+                tool_executor.record_security_event(
+                    tool_name="create_it_ticket",
+                    args={
+                        "employee_id": state.slots.get("employee_id"),
+                        "workflow_type": state.active_workflow.value if state.active_workflow else None,
+                        "action": control.value,
+                    },
+                    status="confirmation_denied",
+                    idempotency_key=prior_idem,
+                    error_code="USER_DENIED_CONFIRMATION",
+                )
             state.pending_confirmation_token = None
             state.pending_idempotency_key = None
             state.workflow_state = WorkflowState.CANCELLED
@@ -968,14 +998,22 @@ class DialogueController:
                     **state.slots,
                     "eligibility": state.eligibility_result or {},
                 }
-                res = tool_executor.create_it_ticket(
-                    employee_id=state.slots["employee_id"],
-                    workflow_type=state.active_workflow.value,
-                    payload=payload,
-                    confirmation_token=token,
-                    idempotency_key=idem_key,
-                    expected_confirmation_token=token,
-                )
+                create_kwargs: Dict[str, Any] = {
+                    "employee_id": state.slots["employee_id"],
+                    "workflow_type": state.active_workflow.value,
+                    "payload": payload,
+                    "confirmation_token": token,
+                    "idempotency_key": idem_key,
+                    "expected_confirmation_token": token,
+                }
+                try:
+                    sig = inspect.signature(tool_executor.create_it_ticket)
+                    if "eligibility_result" in sig.parameters:
+                        create_kwargs["eligibility_result"] = state.eligibility_result or {}
+                except (TypeError, ValueError):
+                    pass
+
+                res = tool_executor.create_it_ticket(**create_kwargs)
                 tool_results.append(res)
                 state.pending_confirmation_token = None
                 if not res.success:
