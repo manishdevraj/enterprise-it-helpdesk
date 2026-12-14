@@ -1,0 +1,4 @@
+config,task_completion_rate_raw,task_completion_rate_pct,slot_state_accuracy_raw,slot_state_accuracy_pct,grounded_response_rate_raw,grounded_response_rate_pct,tool_call_correctness_raw,tool_call_correctness_pct,failure_recovery_rate_raw,failure_recovery_rate_pct,median_e2e_latency_ms,avg_agent_tool_steps
+rules_only,10/10,100.0,41/41,100.0,1/9,11.11,22/22,100.0,7/7,100.0,0.78,1.9
+llm_centric,6/10,60.0,26/41,63.41,3/9,33.33,3/22,13.64,2/7,28.57,9.49,2.32
+hybrid,10/10,100.0,41/41,100.0,8/9,88.89,22/22,100.0,6/7,85.71,11.82,1.9
