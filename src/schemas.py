@@ -122,6 +122,7 @@ class RAGMode(str, Enum):
     RAG_ONLY_NO_MEMORY = "rag_only_no_memory"
     MEMORY_ONLY_NO_RAG = "memory_only_no_rag"
     HYBRID_RAG_PLUS_BOUNDED_MEMORY = "hybrid_rag_plus_bounded_memory"
+    HYBRID_RAG_MEMORY = "hybrid_rag_plus_bounded_memory"
 
 
 class ValidationStatus(str, Enum):
@@ -303,10 +304,17 @@ class RAGResponse(BaseModel):
 
     raw_query: str
     rewritten_query: str
+    was_rewritten: bool = False
     retrieved_chunks: List[RetrievedChunk] = Field(default_factory=list)
+    max_dense_score: float = 0.0
+    max_bm25_score: float = 0.0
+    embedding_backend: str = "unspecified"
+    prompt_template_id: str = "untrusted_kb_grounded_v1"
     prompt_used: str = ""
     answer: str
     citations: List[str] = Field(default_factory=list)
+    invalid_citations: List[str] = Field(default_factory=list)
+    citation_audit_note: Optional[str] = None
     abstained: bool = False
     abstention_reason: Optional[str] = None
     injection_detected: bool = False

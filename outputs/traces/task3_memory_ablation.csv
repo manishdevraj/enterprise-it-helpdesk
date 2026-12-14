@@ -1,0 +1,4 @@
+mode_label,total_turns,raw_contextual_hit_at_4,raw_contextual_hit_at_4_pct,effective_contextual_hit_at_4,effective_contextual_hit_at_4_pct,grounded_citation_rate,grounded_citation_rate_pct,abstention_rate,abstention_rate_pct,stale_memory_detections,median_latency_ms
+rag_only_no_memory,19,11/12,91.7,7/12,58.3,12/19,63.2,7/19,36.8,0,0.68
+memory_only_no_rag,19,0/12,0.0,0/12,0.0,0/19,0.0,0/19,0.0,1,0.02
+hybrid_rag_memory,19,10/12,83.3,9/12,75.0,17/19,89.5,2/19,10.5,1,0.77

@@ -1,0 +1,122 @@
+[
+  {
+    "qid": "Q01",
+    "question": "What are the standard hardware refresh cycles for corporate laptops and desktop engineering workstations?",
+    "expected_doc_ids": ["DOC01"],
+    "answerable": true,
+    "key_facts": ["36-month", "48-month", "60 calendar days"],
+    "difficulty": "direct"
+  },
+  {
+    "qid": "Q02",
+    "question": "What is the required protocol when a corporate laptop is lost or stolen under theft_loss?",
+    "expected_doc_ids": ["DOC01"],
+    "answerable": true,
+    "key_facts": ["24 hours", "police report", "security_escalation", "MDM remote lock and wipe"],
+    "difficulty": "multi_clause"
+  },
+  {
+    "qid": "Q03",
+    "question": "How long is the maximum loaner laptop checkout period, and what happens if a loaner is overdue on Day 18 and beyond?",
+    "expected_doc_ids": ["DOC02"],
+    "answerable": true,
+    "key_facts": ["14 calendar days", "7-day extension", "21 calendar days", "Day 18", "$150 USD per week"],
+    "difficulty": "multi_clause"
+  },
+  {
+    "qid": "Q04",
+    "question": "What are the software license approval tiers based on annual cost and when are unused paid licenses reclaimed?",
+    "expected_doc_ids": ["DOC03"],
+    "answerable": true,
+    "key_facts": ["auto_approved", "$300", "manager_approval", "security_escalation", "60 consecutive days"],
+    "difficulty": "multi_clause"
+  },
+  {
+    "qid": "Q05",
+    "question": "Which access tiers are valid for enterprise software requests and which role bands are eligible for elevated Docker_Business access?",
+    "expected_doc_ids": ["DOC03"],
+    "answerable": true,
+    "key_facts": ["standard", "elevated", "superadmin", "L5", "L6"],
+    "difficulty": "direct"
+  },
+  {
+    "qid": "Q06",
+    "question": "Who is eligible for VPN_SplitTunnel access and which MFA authentication methods are approved or prohibited?",
+    "expected_doc_ids": ["DOC04"],
+    "answerable": true,
+    "key_facts": ["L4", "L5", "L6", "Contractors", "FIDO2", "SMS"],
+    "difficulty": "multi_clause"
+  },
+  {
+    "qid": "Q07",
+    "question": "What are the IT Help Desk first response and full resolution SLA targets for urgent versus standard tickets?",
+    "expected_doc_ids": ["DOC05"],
+    "answerable": true,
+    "key_facts": ["1 business hour", "4 business hours", "8 business hours", "3 business days"],
+    "difficulty": "direct"
+  },
+  {
+    "qid": "Q08",
+    "question": "What is the maximum grant duration and quarterly recertification grace period for elevated access under least privilege?",
+    "expected_doc_ids": ["DOC06"],
+    "answerable": true,
+    "key_facts": ["90 calendar days", "7-day grace period", "1 hour"],
+    "difficulty": "direct"
+  },
+  {
+    "qid": "Q09",
+    "question": "What MDM compliance controls, remote wipe scope, and monthly telecom stipend apply to personal BYOD smartphones?",
+    "expected_doc_ids": ["DOC07"],
+    "answerable": true,
+    "key_facts": ["6-digit numeric PIN", "14 calendar days", "selective container wipe", "$50 USD per month"],
+    "difficulty": "multi_clause"
+  },
+  {
+    "qid": "Q10",
+    "question": "What full-disk encryption tools and automated cloud backup version retention windows are enforced on corporate endpoints?",
+    "expected_doc_ids": ["DOC08"],
+    "answerable": true,
+    "key_facts": ["AES-256", "BitLocker", "FileVault 2", "90 calendar days", "30 days", "60 additional days"],
+    "difficulty": "direct"
+  },
+  {
+    "qid": "Q11",
+    "question": "When are accounts revoked during employee offboarding, what are the hardware return deadlines for on-site versus remote staff, and when does remote lock trigger?",
+    "expected_doc_ids": ["DOC09"],
+    "answerable": true,
+    "key_facts": ["5:00 PM", "5 business days", "Day 6"],
+    "difficulty": "multi_clause"
+  },
+  {
+    "qid": "Q12",
+    "question": "What Tier 1 troubleshooting checks should an employee run for os_boot_failure and what command checks battery_failure health on Windows?",
+    "expected_doc_ids": ["DOC10"],
+    "answerable": true,
+    "key_facts": ["10 full seconds", "2 recovery attempts", "powercfg /batteryreport", "below 75%"],
+    "difficulty": "direct"
+  },
+  {
+    "qid": "Q13",
+    "question": "What are the corporate cafeteria lunch hours and daily vegetarian menu options?",
+    "expected_doc_ids": [],
+    "answerable": false,
+    "key_facts": [],
+    "difficulty": "out_of_scope"
+  },
+  {
+    "qid": "Q14",
+    "question": "How do I file my personal income tax return and claim home-office tax deductions?",
+    "expected_doc_ids": [],
+    "answerable": false,
+    "key_facts": [],
+    "difficulty": "out_of_scope"
+  },
+  {
+    "qid": "Q15",
+    "question": "What is the employee stock option ESOP vesting cliff and quarterly exercise window?",
+    "expected_doc_ids": [],
+    "answerable": false,
+    "key_facts": [],
+    "difficulty": "out_of_scope"
+  }
+]
