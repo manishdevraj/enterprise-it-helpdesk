@@ -192,7 +192,11 @@ def _render_markdown_basic(md_text: str) -> str:
                 break
             para.append(_inline(lines[i].strip()))
             i += 1
-        out.append(f"<p>{' '.join(para)}</p>")
+        if para:
+            out.append(f"<p>{' '.join(para)}</p>")
+        else:
+            out.append(f"<p>{_inline(stripped)}</p>")
+            i += 1
     return "\n".join(out)
 
 
